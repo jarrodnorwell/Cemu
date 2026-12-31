@@ -30,7 +30,11 @@ public:
 			return;
 
 		// Create thread pool
+#ifdef CEMU_PLATFORM_IOS
+		const uint32 threadCount = CemuIOS::ShaderCompilerThreadCount();
+#else
 		const uint32 threadCount = 2;
+#endif
 		for (uint32 i = 0; i < threadCount; ++i)
 			s_threads.emplace_back(&ShaderMtlThreadPool::CompilerThreadFunc, this);
 
@@ -316,6 +320,9 @@ MTL::Library* RendererShaderMtl::LibraryFromAIR(std::span<uint8> data)
 
 void RendererShaderMtl::CompileInternal()
 {
+#ifdef CEMU_PLATFORM_IOS
+    CemuIOS::CompileScope compileScope(s_isLoadingShadersMtl);
+#endif
     MTL::Library* library = nullptr;
 
     // First, try to retrieve the compiled shader from the AIR cache

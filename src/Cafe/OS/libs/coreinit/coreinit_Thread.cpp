@@ -1324,6 +1324,9 @@ namespace coreinit
 				// try to enter recompiler immediately
 				PPCRecompiler_attemptEnterWithoutRecompile(hCPU, hCPU->instructionPointer);
 				// keep executing as long as there are cycles left
+#ifdef CEMU_PLATFORM_IOS
+				CemuIOS::RunTimeslice(hCPU); // if it is active, nothing is left to do for the loop below
+#endif
 				while ((--hCPU->remainingCycles) >= 0)
 					PPCInterpreterSlim_executeInstruction(hCPU);
 			}

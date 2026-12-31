@@ -34,6 +34,9 @@ static inline bool ppc_carry_3(uint32 a, uint32 b, uint32 c)
 
 #define PPC_getBits(__value, __index, __bitCount) ((__value>>(31-__index))&((1<<__bitCount)-1))
 
+#ifdef CEMU_PLATFORM_IOS
+#include "PPCQuantize.h"
+#else
 const static float LD_SCALE[] = {
 1.000000f, 0.500000f, 0.250000f, 0.125000f, 0.062500f, 0.031250f, 0.015625f,
 0.007813f, 0.003906f, 0.001953f, 0.000977f, 0.000488f, 0.000244f, 0.000122f,
@@ -132,6 +135,7 @@ static uint32 quantize(float data, sint32 type, uint8 scale)
 	}
 	return val;
 }
+#endif
 
 #define _uint32_fastSignExtend(__v, __bits) (uint32)(((sint32)(__v)<<(31-(__bits)))>>(31-(__bits)));
 

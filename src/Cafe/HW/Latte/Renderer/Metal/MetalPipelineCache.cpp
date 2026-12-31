@@ -263,6 +263,9 @@ struct
 
 uint32 MetalPipelineCache::BeginLoading(uint64 cacheTitleId)
 {
+#ifdef CEMU_PLATFORM_IOS
+	CemuIOS::PipelineLoadingBegin();
+#endif
 	std::error_code ec;
 	fs::create_directories(ActiveSettings::GetCachePath("shaderCache/transferable"), ec);
 	const auto pathCacheFile = ActiveSettings::GetCachePath("shaderCache/transferable/{:016x}_mtlpipeline.bin", cacheTitleId);
@@ -312,7 +315,11 @@ bool MetalPipelineCache::UpdateLoading(uint32& pipelinesLoadedTotal, uint32& pip
 	pipelinesMissingShaders = 0;
 	while (g_mtlCacheState.pipelineLoadIndex <= g_mtlCacheState.pipelineMaxFileIndex)
 	{
+#ifdef CEMU_PLATFORM_IOS
+		if (m_compilationQueue.size() >= CemuIOS::PIPELINE_COMPILE_QUEUE_SIZE)
+#else
 		if (m_compilationQueue.size() >= 50)
+#endif
 		{
 			std::this_thread::sleep_for(std::chrono::milliseconds(10));
 			return true; // queue up to 50 entries at a time
@@ -340,6 +347,9 @@ bool MetalPipelineCache::UpdateLoading(uint32& pipelinesLoadedTotal, uint32& pip
 
 void MetalPipelineCache::EndLoading()
 {
+#ifdef CEMU_PLATFORM_IOS
+	CemuIOS::PipelineLoadingEnd(g_mtlCacheState.pipelinesLoaded);
+#endif
 	// shut down compilation threads
 	uint32 threadCount = m_numCompilationThreads;
 	m_numCompilationThreads = 0; // signal thread shutdown
@@ -386,6 +396,9 @@ struct CachedPipeline
 
 void MetalPipelineCache::LoadPipelineFromCache(std::span<uint8> fileData)
 {
+#ifdef CEMU_PLATFORM_IOS
+	CemuIOS::CompileScope compileScope;
+#endif
 	static FSpinlock s_spinlockSharedInternal;
 
 	// deserialize file

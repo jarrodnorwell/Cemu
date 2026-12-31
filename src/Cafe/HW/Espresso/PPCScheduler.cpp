@@ -82,6 +82,9 @@ PPCInterpreter_t* PPCCore_executeCallbackInternal(uint32 functionMPTR)
 			// try to enter recompiler immediately
 			PPCRecompiler_attemptEnter(hCPU, hCPU->instructionPointer);
 			// execute any remaining instructions in interpreter
+#ifdef CEMU_PLATFORM_IOS
+			CemuIOS::RunTimeslice(hCPU); // if it is active, nothing is left to do for the loop below
+#endif
 			while ((--hCPU->remainingCycles) >= 0)
 			{
 				PPCInterpreterSlim_executeInstruction(hCPU);

@@ -269,8 +269,10 @@ public:
 
 	void SetShouldMaximizeConcurrentCompilation(bool shouldMaximizeConcurrentCompilation)
 	{
+#ifndef CEMU_PLATFORM_IOS // macOS only, raises an exception on iOS
 	    if (m_supportsMetal3)
 	        m_device->setShouldMaximizeConcurrentCompilation(shouldMaximizeConcurrentCompilation);
+#endif
 	}
 
 	bool IsCommandBufferActive() const

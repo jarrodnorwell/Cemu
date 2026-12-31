@@ -18,7 +18,11 @@ struct MetalPixelFormatSupport
         m_supportsR8Unorm_sRGB = device->supportsFamily(MTL::GPUFamilyApple1);
         m_supportsRG8Unorm_sRGB = device->supportsFamily(MTL::GPUFamilyApple1);
         m_supportsPacked16BitFormats = device->supportsFamily(MTL::GPUFamilyApple1);
+#ifdef CEMU_PLATFORM_IOS
+        m_supportsDepth24Unorm_Stencil8 = false; // macOS only, asking the device raises an exception on iOS
+#else
         m_supportsDepth24Unorm_Stencil8 = device->depth24Stencil8PixelFormatSupported();
+#endif
 	}
 };
 
@@ -106,6 +110,9 @@ inline bool FormatIsRenderable(Latte::E_GX2SURFFMT format)
 
 template <typename... T>
 inline bool executeCommand(fmt::format_string<T...> fmt, T&&... args) {
+#ifdef CEMU_PLATFORM_IOS
+    return false; // iOS has no system()
+#else
     std::string command = fmt::format(fmt, std::forward<T>(args)...);
     int res = system(command.c_str());
     if (res != 0)
@@ -115,6 +122,7 @@ inline bool executeCommand(fmt::format_string<T...> fmt, T&&... args) {
     }
 
     return true;
+#endif
 }
 
 /*

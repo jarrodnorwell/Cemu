@@ -1,0 +1,8 @@
+_OBJC_CLASS_$_CemuEmulator
+_OBJC_CLASS_$_CemuGame
+_OBJC_CLASS_$_CemuInput
+_OBJC_METACLASS_$_CemuEmulator
+_OBJC_METACLASS_$_CemuGame
+_OBJC_METACLASS_$_CemuInput
+_CemuErrorDomain
+_CemuCoreVersionNumber

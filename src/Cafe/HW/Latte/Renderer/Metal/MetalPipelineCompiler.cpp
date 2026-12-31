@@ -314,6 +314,9 @@ void MetalPipelineCompiler::InitFromState(const LatteFetchShader* fetchShader, c
 
 bool MetalPipelineCompiler::Compile(bool forceCompile, bool isRenderThread, bool showInOverlay)
 {
+#ifdef CEMU_PLATFORM_IOS
+    CemuIOS::CompileScope compileScope;
+#endif
     if (m_usesGeometryShader && !m_mtlr->SupportsMeshShaders())
         return false;
 

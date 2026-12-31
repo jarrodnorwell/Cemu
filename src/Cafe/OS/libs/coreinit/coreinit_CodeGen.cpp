@@ -132,6 +132,11 @@ namespace coreinit
 			cemuLog_log(LogType::Force, "Disable JIT on dynamic code area");
 		}
 		_avoidCodeGenJIT = true; // this function getting called is usually a sign that the title will directly write to the executable memory
+#ifdef CEMU_PLATFORM_IOS
+		// from now on this area is not cached anymore, drop what was cached so far
+		if (coreinitCodeGen.rangeIsAllocated)
+			CemuIOS::CodeChanged(coreinitCodeGen.rangeStart, coreinitCodeGen.rangeStart + coreinitCodeGen.rangeSize);
+#endif
 		// does this have a return value?
 		return true;
 	}

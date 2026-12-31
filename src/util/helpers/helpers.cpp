@@ -145,6 +145,9 @@ void SetThreadName(const char* name)
 #endif
 #elif BOOST_OS_MACOS
 	pthread_setname_np(name);
+#ifdef CEMU_PLATFORM_IOS
+	CemuIOS::ThreadNamed(name);
+#endif
 #else
 	if(std::strlen(name) > 15)
 		cemuLog_log(LogType::Force, "Truncating thread name {} because it was longer than 15 characters", name);

@@ -312,7 +312,9 @@ void MetalRenderer::InitializeLayer(const Vector2i& size, bool mainWindow)
 {
     auto& layer = GetLayer(mainWindow);
     layer = MetalLayerHandle(m_device, size, mainWindow);
+#ifndef CEMU_PLATFORM_IOS // done by the bridge on the main thread
     layer.GetLayer()->setPixelFormat(MTL::PixelFormatBGRA8Unorm);
+#endif
 }
 
 void MetalRenderer::ShutdownLayer(bool mainWindow)
@@ -381,6 +383,9 @@ void MetalRenderer::SwapBuffers(bool swapTV, bool swapDRC)
 
     // Debug
     m_performanceMonitor.ResetPerFrameData();
+#ifdef CEMU_PLATFORM_IOS
+    CemuIOS::WaitWhileInBackground();
+#endif
 
     // GPU capture
     if (m_capturing)
@@ -486,6 +491,9 @@ void MetalRenderer::DrawBackbufferQuad(LatteTextureView* texView, RendererOutput
 {
     if (!AcquireDrawable(!padView))
         return;
+#ifdef CEMU_PLATFORM_IOS
+    CemuIOS::UpdateScreenArea(imageX, imageY, imageWidth, imageHeight, padView, clearBackground);
+#endif
 
     MTL::Texture* presentTexture = static_cast<LatteTextureViewMtl*>(texView)->GetRGBAView();
 
@@ -892,6 +900,10 @@ void MetalRenderer::texture_setLatteTexture(LatteTextureView* textureView, uint3
 
 void MetalRenderer::texture_copyImageSubData(LatteTexture* src, sint32 srcMip, sint32 effectiveSrcX, sint32 effectiveSrcY, sint32 srcSlice, LatteTexture* dst, sint32 dstMip, sint32 effectiveDstX, sint32 effectiveDstY, sint32 dstSlice, sint32 effectiveCopyWidth, sint32 effectiveCopyHeight, sint32 srcDepth_)
 {
+#ifdef CEMU_PLATFORM_IOS
+    if (!CemuIOS::CanCopyTexture(src, dst))
+        return;
+#endif
     // Source size seems to apply to the destination texture as well, therefore we need to adjust it when block size doesn't match
     Uvec2 srcBlockTexelSize = GetMtlPixelFormatInfo(src->format, src->isDepth).blockTexelSize;
     Uvec2 dstBlockTexelSize = GetMtlPixelFormatInfo(dst->format, dst->isDepth).blockTexelSize;

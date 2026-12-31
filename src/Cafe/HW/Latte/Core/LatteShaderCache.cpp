@@ -40,7 +40,11 @@
 #include <psapi.h>
 #endif
 
+#ifdef CEMU_PLATFORM_IOS
+#define SHADER_CACHE_COMPILE_QUEUE_SIZE		(CemuIOS::SHADER_COMPILE_QUEUE_SIZE)
+#else
 #define SHADER_CACHE_COMPILE_QUEUE_SIZE		(32)
+#endif
 
 struct
 {

@@ -601,6 +601,9 @@ void PPCRecompiler_deleteFunction(PPCRecFunction_t* func)
 
 void PPCRecompiler_invalidateRange(uint32 startAddr, uint32 endAddr)
 {
+#ifdef CEMU_PLATFORM_IOS
+	CemuIOS::CodeChanged(startAddr, endAddr);
+#endif
 	if (!s_ppcRecompilerState.initialized)
 		return;
 	if (startAddr >= PPC_REC_CODE_AREA_SIZE)
